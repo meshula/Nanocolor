@@ -55,7 +55,7 @@ property to any other with the invertible property.
 
 ## Nanocolor API
 
-For a description of data types, please refer to Nanocolor.h
+For a description of data types, please refer to `nanocolor.h`.
 
 ```c
 NcColorSpace     NcGetNamedColorSpace(const char* name);
@@ -67,6 +67,9 @@ NcXYZ            NcRGBToXYZ(NcColorSpace* cs, NcRGB rgb);
 NcRGB            NcXYZToRGB(NcColorSpace* cs, NcXYZ xyz);
 void             NcInitColorSpace(NcColorSpace* cs);
 NcColorSpace     NcMakeEmptyColorSpace(void);
+NcYxy            NcKelvinToYxy(float temperature, float luminosity);
+NcXYZ            NcYxyToXYZ(NcYxy yxy);
+NcRGB            NcYxyToRGB(const NcColorSpace* cs, NcYxy yxy);
 ```
 
 `NcGetNamedColorSpace` ~ returns a named color space, if it is
@@ -98,23 +101,33 @@ the other functions
 `NcMakeEmptyColorSpace` ~ allocates a color space object using
 malloc. deprecated.
 
+### Blackbody color
+
+`NcKelvinToYxy` returns an `NcYxy` with the supplied luminance (`Y`) and
+the blackbody chromaticity (`x`, `y`). It clamps the temperature to
+the range 1000–15000 K. To get XYZ coordinates, convert the result with
+`NcYxyToXYZ`.
+
+```c
+NcYxy yxy = NcKelvinToYxy(6500.0f, 1.0f);
+NcXYZ xyz = NcYxyToXYZ(yxy);
+```
+
+To get normalized RGB values for this sample, call `NcYxyToRGB(cs, yxy)`
+with the destination color space `cs`.
+
 ## NanocolorUtils API
 
-`NanocolorUtils.h` declares a number of useful functions such as
+`nanocolorUtils.h` declares a number of useful functions such as
 might be used by test programs and the like. It is an optional
 component, and you may choose to omit it from your project.
 
 ```c
-NcYxy NcKelvinToYxy(float temperature, float luminosity);
 NcRGB* NcISO17321_AP0_ColorChips();
 NcXYZ NcProjectToChromaticities(NcXYZ c);
 NcXYZ NcNormalizeXYZ(NcXYZ c);
-NcRGB NcRGBFromYxy(NcColorSpace* cs, NcYxy c);
 NcXYZ NcCIE1931ColorFromWavelength(float lambda, bool approx);
 ```
-
-`NcKelvinToYxy` ~ returns an XYZ coordinate for the blackbody 
-emission spectrum for values between 1667 and 25000K
 
 `NcISO17321_AP0_ColorChips` ~ return a pointer to 24 color values
 in the ap0 gamut corresponding to the 24 color chips in ISO 
@@ -125,9 +138,6 @@ coordinate, project it to the regularized chromaticity coordinate
 
 `NcNormalizeXYZ(NcXYZ c)` ~ given a CIE XYZ 1931 color
 coordinate, normalize it to a unit luminance
-
-`NcRGBFromYxy` ~ given a CIEXY coordinate, and a luminace,
-compute an RGB value for the given color space
 
 `NcCIE1931ColorFromWavelength` ~ compute a CIE XYZ coordinate
 for a given wavelength. If plotted, the values will land on
