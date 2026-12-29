@@ -20,5 +20,5 @@ let package = Package(
       path: "swift/Tests/NanocolorTests"
     ),
   ],
-  cLanguageStandard: .gnu11
+  cLanguageStandard: .c11
 )
