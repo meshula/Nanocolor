@@ -54,6 +54,15 @@ struct NcColorSpace {
 
 static void _InitColorSpace(NcColorSpace* cs);
 
+// Copies a string into memory the caller owns. strdup is not part of C11, so
+// strict compilers don't declare it.
+static char* _CopyString(const char* s) {
+    char* copy = (char*) malloc(strlen(s) + 1);
+    if (copy)
+        strcpy(copy, s);
+    return copy;
+}
+
 static float _FromLinear(const NcColorSpace* cs, float t) {
     if (t < cs->K0 / cs->phi)
         return t * cs->phi;
@@ -460,8 +469,8 @@ const NcColorSpace* NcCreateColorSpace(const NcColorSpaceDescriptor* csd) {
 
     NcColorSpace* cs = (NcColorSpace*) calloc(1, sizeof(*cs));
     cs->desc = *csd;
-    cs->desc.descriptiveName = strdup(csd->descriptiveName);
-    cs->desc.shortName = strdup(csd->shortName);
+    cs->desc.descriptiveName = _CopyString(csd->descriptiveName);
+    cs->desc.shortName = _CopyString(csd->shortName);
     _InitColorSpace(cs);
     return cs;
 }
@@ -472,8 +481,8 @@ const NcColorSpace* NcCreateColorSpaceM33(const NcColorSpaceM33Descriptor* csd,
         return NULL;
 
     NcColorSpace* cs = (NcColorSpace*) calloc(1, sizeof(*cs));
-    cs->desc.descriptiveName = strdup(csd->descriptiveName);
-    cs->desc.shortName = strdup(csd->shortName);
+    cs->desc.descriptiveName = _CopyString(csd->descriptiveName);
+    cs->desc.shortName = _CopyString(csd->shortName);
     cs->desc.gamma = csd->gamma;
     cs->desc.linearBias = csd->linearBias;
     cs->rgbToXYZ = csd->rgbToXYZ;
@@ -939,7 +948,7 @@ const char** NcRegisteredColorSpaceNames() {
     if (!namePointers) {
         namePointers = (const char**) malloc(sz * sizeof(char*));
         for (size_t i = 0; i < sz; i++) {
-            namePointers[i] = strdup(_colorSpaces[i].desc.shortName);
+            namePointers[i] = _CopyString(_colorSpaces[i].desc.shortName);
         }
     }
     return namePointers;
